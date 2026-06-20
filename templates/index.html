@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <title>PersonaRank — Personality + CV Analysis</title>
+  <link rel="stylesheet" href="/static/styles.css"/>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+</head>
+<body>
+  <div id="splash">
+    <div class="logo"><span class="accent">Persona</span>Rank</div>
+    <div class="tagline">Personality + CV Intelligence</div>
+  </div>
+
+  <main class="container fade-in">
+    <section class="panel">
+      <h1>Screen candidates</h1>
+      <form id="analyze-form" enctype="multipart/form-data">
+        <label class="field">
+          <span>Job profile</span>
+          <select id="job_id" name="job_id" required>
+            {% for k, v in jobs.items() %}
+              <option value="{{ k }}">{{ v }}</option>
+            {% endfor %}
+          </select>
+        </label>
+
+        <details style="margin-bottom:12px">
+          <summary style="font-weight:700;cursor:pointer">Optional: Quick personality test (Big‑5)</summary>
+          <div style="margin-top:10px;display:flex;flex-direction:column;gap:8px">
+            <div style="font-size:13px;color:var(--muted)">Slide each trait to indicate your expectation for a good fit (0 low — 100 high). These values will be combined with signals inferred from CV text.</div>
+            <div class="field" style="flex-direction:row;gap:12px;flex-wrap:wrap">
+              <label style="flex:1">
+                <div>Openness (O)</div>
+                <input id="pt-O" type="range" min="0" max="100" value="50" />
+              </label>
+              <label style="flex:1">
+                <div>Conscientiousness (C)</div>
+                <input id="pt-C" type="range" min="0" max="100" value="60" />
+              </label>
+              <label style="flex:1">
+                <div>Extraversion (E)</div>
+                <input id="pt-E" type="range" min="0" max="100" value="50" />
+              </label>
+              <label style="flex:1">
+                <div>Agreeableness (A)</div>
+                <input id="pt-A" type="range" min="0" max="100" value="55" />
+              </label>
+              <label style="flex:1">
+                <div>Neuroticism (N)</div>
+                <input id="pt-N" type="range" min="0" max="100" value="30" />
+              </label>
+            </div>
+            <div id="pt-summary" style="color:var(--muted);font-size:13px"></div>
+          </div>
+        </details>
+
+        <div id="dropzone" class="dropzone">
+          <input id="file-input" name="files" type="file" multiple accept=".pdf,.docx,.csv,.xlsx"/>
+          <div class="dz-body">
+            <div class="dz-icon">⬆</div>
+            <div class="dz-title">Drag & drop CVs (PDF/DOCX) and datasets (CSV/XLSX)</div>
+            <div class="dz-sub">Resume datasets with “Resume/CV/Text” column are supported</div>
+          </div>
+          <div id="file-list" style="margin-top:10px;color:var(--muted);font-size:14px"></div>
+        </div>
+
+        <div class="actions">
+          <button type="submit" class="btn primary">Analyze</button>
+          <button id="clear" type="button" class="btn subtle">Clear</button>
+        </div>
+      </form>
+    </section>
+
+    <section id="progress" class="panel hidden">
+      <div class="progress"><div class="bar"></div></div>
+      <div class="progress-text">Analyzing files…</div>
+    </section>
+
+    <section id="results" class="panel hidden">
+      <div id="error" class="hidden" style="color:#b91c1c;margin-bottom:12px;font-weight:700"></div>
+      <div class="header-row">
+        <h2 id="job-title"></h2>
+        <div class="right-actions">
+          <button id="download-csv" class="btn secondary">Download CSV</button>
+        </div>
+      </div>
+
+      <div id="summary" class="summary"></div>
+
+      <div id="cards" class="cards"></div>
+
+      <h3 class="mt">Top 10 table</h3>
+      <div class="table-wrap">
+        <table id="top10-table">
+          <thead>
+            <tr>
+              <th>#</th><th>Name</th><th>Contact</th><th>Final</th>
+              <th>Skills</th><th>Soft</th><th>Exp (yrs)</th><th>Certs</th><th>Personality</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="header-row">
+        <h2>History</h2>
+        <button id="refresh-history" class="btn subtle">Refresh</button>
+      </div>
+      <div id="history" class="history"></div>
+    </section>
+  </main>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
